@@ -1,0 +1,101 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="Assets\POS1.png" />
+    <None Remove="Assets\POS2.png" />
+    <None Remove="Assets\pos3.gif" />
+    <None Remove="Assets\pos4.gif" />
+    <None Remove="Assets\pos5.gif" />
+    <None Remove="Assets\pos6.png" />
+    <None Remove="Fonts\Billabong.ttf" />
+    <None Remove="Fonts\Roboto-Regular.ttf" />
+    <None Remove="Icons\ic_arrow_back.png" />
+    <None Remove="Icons\ic_floppy_disk.png" />
+    <None Remove="Icons\ic_green_back.png" />
+    <None Remove="Icons\ic_trash_bin.png" />
+    <None Remove="Icons\if_CircledPlus.png" />
+    <None Remove="Icons\if_ic_add.png" />
+    <None Remove="Icons\if_information.png" />
+    <None Remove="Images\Appetizers.jpg" />
+    <None Remove="Images\Background.jpg" />
+    <None Remove="Images\Beverages.jpg" />
+    <None Remove="Images\blurred-flower.jpg" />
+    <None Remove="Images\currency.png" />
+    <None Remove="Images\Desserts.jpg" />
+    <None Remove="Images\DineIn.png" />
+    <None Remove="Images\Drinks\Ice Lemon Tea.png" />
+    <None Remove="Images\logout.png" />
+    <None Remove="Images\MainDish.jpg" />
+    <None Remove="Images\passcode.png" />
+    <None Remove="Images\payment.png" />
+    <None Remove="Images\return.jpg" />
+    <None Remove="Images\sky.jpg" />
+    <None Remove="Images\staff.png" />
+    <None Remove="Images\staff2.png" />
+    <None Remove="Images\staff3.jpg" />
+    <None Remove="Images\Table.png" />
+    <None Remove="Images\trashbin.png" />
+    <None Remove="Images\user-account.png" />
+    <None Remove="Images\username.png" />
+    <None Remove="Images\voidorder.png" />
+    <None Remove="Sounds\buttonClickSound.wav" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="9.0.4" />
+    <PackageReference Include="MySql.Data" Version="9.3.0" />
+    <PackageReference Include="Wpf.Ui" Version="3.4.2.7" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\POS1.png" />
+    <Resource Include="Assets\POS2.png" />
+    <Resource Include="Assets\pos3.gif" />
+    <Resource Include="Assets\pos4.gif" />
+    <Resource Include="Assets\pos5.gif" />
+    <Resource Include="Assets\pos6.png" />
+    <Resource Include="Fonts\Billabong.ttf" />
+    <Resource Include="Fonts\Roboto-Regular.ttf" />
+    <Resource Include="Icons\ic_arrow_back.png" />
+    <Resource Include="Icons\ic_floppy_disk.png" />
+    <Resource Include="Icons\ic_green_back.png" />
+    <Resource Include="Icons\ic_trash_bin.png" />
+    <Resource Include="Icons\if_CircledPlus.png" />
+    <Resource Include="Icons\if_ic_add.png" />
+    <Resource Include="Icons\if_information.png" />
+    <Resource Include="Images\Appetizers.jpg" />
+    <Resource Include="Images\Background.jpg" />
+    <Resource Include="Images\Beverages.jpg" />
+    <Resource Include="Images\blurred-flower.jpg" />
+    <Resource Include="Images\currency.png" />
+    <Resource Include="Images\Desserts.jpg" />
+    <Resource Include="Images\DineIn.png" />
+    <Resource Include="Images\Drinks\Ice Lemon Tea.png" />
+    <Resource Include="Images\logout.png" />
+    <Resource Include="Images\MainDish.jpg" />
+    <Resource Include="Images\passcode.png" />
+    <Resource Include="Images\payment.png" />
+    <Resource Include="Images\return.jpg" />
+    <Resource Include="Images\sky.jpg" />
+    <Content Include="Images\staff.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Resource Include="Images\staff2.png" />
+    <Resource Include="Images\staff3.jpg" />
+    <Resource Include="Images\Table.png" />
+    <Resource Include="Images\trashbin.png" />
+    <Resource Include="Images\user-account.png" />
+    <Resource Include="Images\username.png" />
+    <Resource Include="Images\voidorder.png" />
+    <Resource Include="Sounds\buttonClickSound.wav" />
+  </ItemGroup>
+
+</Project>
