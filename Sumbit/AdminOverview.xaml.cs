@@ -24,6 +24,7 @@ using System.Diagnostics;
 using Microsoft.Win32;
 using System.IO;
 using MySql.Data.MySqlClient;
+//using Sumbit.Database;
 
 namespace Sumbit
 {
@@ -67,6 +68,15 @@ namespace Sumbit
                 SelectedImageControl.Source = new BitmapImage(new Uri(openFileDialog.FileName));
             }
         }
+        private async void BtnSend_Api(object sender, RoutedEventArgs e)
+        {
+            ApiSender.Initialize();
+            await ApiSender.SendSalesDataToApiAsync();
+            //MessageBox.Show("ben clicked");
+
+
+        }
+
 
         private byte[] BitmapImageToByteArray(BitmapImage bitmapImage)
         {

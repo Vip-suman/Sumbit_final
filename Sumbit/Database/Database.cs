@@ -11,9 +11,18 @@ using System.Windows;
 using System.Data;
 using Sumbit.ViewModels;
 using Sumbit.Utilities;
+using System.Net.Http;
+using Newtonsoft.Json;
 
 namespace Sumbit.Data
 {
+    //public class SalesData
+    //{
+    //    public string Month { get; set; }
+    //    public string ItemName { get; set; }
+    //    public int UnitsSold { get; set; }
+    //}
+
     public static class Database
     {
         private static MySqlConnection connection;
@@ -721,7 +730,61 @@ namespace Sumbit.Data
             CloseConnection();
             return list;
         }
+        //api call also
+        //public static async Task SendSalesDataToApiAsync()
+        //{
+        //    try
+        //    {
+        //        OpenConnection();
 
+        //        string query = @"
+        //        SELECT
+        //            MONTHNAME(o.Receipt_Datetime) AS Month,
+        //            p.Product_Name AS ItemName,
+        //            SUM(ol.Quantity) AS UnitsSold
+        //        FROM orders o
+        //        JOIN orderline ol ON o.Order_ID = ol.Order_ID
+        //        JOIN products p ON ol.Product_ID = p.Product_ID
+        //        GROUP BY Month, ItemName
+        //        ORDER BY Month, UnitsSold DESC;";
+
+        //        var salesList = new List<SalesData>();
+
+        //        using (var cmd = new MySqlCommand(query, connection))
+        //        using (var reader = cmd.ExecuteReader())
+        //        {
+        //            while (reader.Read())
+        //            {
+        //                salesList.Add(new SalesData
+        //                {
+        //                    Month = reader["Month"].ToString(),
+        //                    ItemName = reader["ItemName"].ToString(),
+        //                    UnitsSold = Convert.ToInt32(reader["UnitsSold"])
+        //                });
+        //            }
+        //        }
+
+        //        string json = JsonConvert.SerializeObject(salesList);
+
+        //        using (HttpClient client = new HttpClient())
+        //        {
+        //            var content = new StringContent(json, Encoding.UTF8, "application/json");
+        //            var response = await client.PostAsync("http://localhost:5000/combo_offers", content);
+        //            string result = await response.Content.ReadAsStringAsync();
+
+        //            Console.WriteLine("Response from API:");
+        //            Console.WriteLine(result);
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        Debug.WriteLine($"Error: {ex.Message}");
+        //    }
+        //    finally
+        //    {
+        //        CloseConnection();
+        //    }
+        //}
         public static void OverwriteTables(List<Table> tableList)
         {
             string reset = $@"UPDATE {Columns.TABLES}
@@ -903,6 +966,120 @@ namespace Sumbit.Data
                 CloseConnection();
             }
         }
+        //new tag it
+        public static int GetOrderIdForTable(string tableName)
+        {
+            int orderId = -1;
+
+            string query = @"
+        SELECT o.Order_ID 
+        FROM Orders o
+        JOIN Tables t ON o.Table_ID = t.Table_ID
+        WHERE t.TableName = @TableName
+        ORDER BY o.Receipt_Datetime DESC
+        LIMIT 1;";
+
+            OpenConnection();
+            try
+            {
+                using var cmd = new MySqlCommand(query, connection);
+                cmd.Parameters.AddWithValue("@TableName", tableName);
+
+                var result = cmd.ExecuteScalar();
+                if (result != null && int.TryParse(result.ToString(), out int id))
+                {
+                    orderId = id;
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"GetOrderIdForTable Error: {ex.Message}");
+            }
+            finally
+            {
+                CloseConnection();
+            }
+
+            return orderId;
+        }
+
+        public static DateTime GetOrderDateForTable(string tableName)
+        {
+            DateTime orderDate = DateTime.MinValue;
+
+            string query = @"
+        SELECT o.Receipt_Datetime
+        FROM Orders o
+        JOIN Tables t ON o.Table_ID = t.Table_ID
+        WHERE t.TableName = @TableName
+        ORDER BY o.Receipt_Datetime DESC
+        LIMIT 1;";
+
+            OpenConnection();
+            try
+            {
+                using var cmd = new MySqlCommand(query, connection);
+                cmd.Parameters.AddWithValue("@TableName", tableName);
+
+                var result = cmd.ExecuteScalar();
+                if (result != null && DateTime.TryParse(result.ToString(), out DateTime dt))
+                {
+                    orderDate = dt;
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"GetOrderDateForTable Error: {ex.Message}");
+            }
+            finally
+            {
+                CloseConnection();
+            }
+
+            return orderDate;
+        }
+
+        //public static ObservableCollection<OrderLine> GetOrderLine(int orderId)
+        //{
+        //    var orderLines = new ObservableCollection<OrderLine>();
+
+        //    string query = @"
+        //SELECT OrderLine_ID, Order_ID, Product_ID, TotalPrice, Quantity
+        //FROM OrderLine
+        //WHERE Order_ID = @OrderId;";
+
+        //    OpenConnection();
+        //    try
+        //    {
+        //        using var cmd = new MySqlCommand(query, connection);
+        //        cmd.Parameters.AddWithValue("@OrderId", orderId);
+
+        //        using var reader = cmd.ExecuteReader();
+        //        while (reader.Read())
+        //        {
+        //            var orderLine = new OrderLine
+        //            {
+        //                OrderLine_ID = reader.GetInt32("OrderLine_ID"),
+        //                Order_ID = reader.GetInt32("Order_ID"),
+        //                Product_ID = reader.GetInt32("Product_ID"),
+        //                TotalPrice = reader.GetDecimal("TotalPrice"),
+        //                Quantity = reader.GetInt32("Quantity")
+        //            };
+        //            orderLines.Add(orderLine);
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        Debug.WriteLine($"GetOrderLine Error: {ex.Message}");
+        //    }
+        //    finally
+        //    {
+        //        CloseConnection();
+        //    }
+
+        //    return orderLines;
+        //}
+
 
         //showing all items 
         public static List<Product> GetAllVisibleProducts()

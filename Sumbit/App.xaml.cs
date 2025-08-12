@@ -27,7 +27,7 @@ namespace Sumbit
             
             var serverManager = new ServerManagerViewModel();
             serverManager.StartUdpMulticastReceiver();
-            //serverManager.StartUdpTableStatusReceiver();
+            serverManager.StartUdpTableStatusReceiver();
             serverManager.SendMulticastTable();
 
             ViewModels.Mains.Initialize();

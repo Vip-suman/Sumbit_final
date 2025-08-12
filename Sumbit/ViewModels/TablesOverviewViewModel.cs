@@ -25,6 +25,7 @@ namespace Sumbit.ViewModels
     public class TablesOverviewViewModel : ObservableObject
     {
 
+
         public ICommand OpenTableCommand { get; set; }
         public ICommand AdminOptionsCommand { get; set; }
         public ICommand LogOutCommand { get; set; }
@@ -33,9 +34,27 @@ namespace Sumbit.ViewModels
        
         public Staff CurrentUser { get; set; }
 
-        public Dictionary<string, int> OrderIdByTable;
-        public Dictionary<string, ObservableCollection<OrderLine>> OrderlinesByTable;
-        public Dictionary<string, DateTime> OrderDateByTable;
+        private Dictionary<string, int> _orderIdByTable = new();
+        public Dictionary<string, int> OrderIdByTable
+        {
+            get => _orderIdByTable;
+            set { _orderIdByTable = value; OnPropertyChanged(); }
+        }
+
+        private Dictionary<string, ObservableCollection<OrderLine>> _orderlinesByTable = new();
+        public Dictionary<string, ObservableCollection<OrderLine>> OrderlinesByTable
+        {
+            get => _orderlinesByTable;
+            set { _orderlinesByTable = value; OnPropertyChanged(); }
+        }
+
+        private Dictionary<string, DateTime> _orderDateByTable = new();
+        public Dictionary<string, DateTime> OrderDateByTable
+        {
+            get => _orderDateByTable;
+            set { _orderDateByTable = value; OnPropertyChanged(); }
+        }
+
         public string Name { get; set; }
         public byte[] ImageData { get; set; }
         private string _date;
@@ -164,6 +183,27 @@ namespace Sumbit.ViewModels
         {
             Helpers.SwitchWindow(this, new MainWindow());
         }
+        public void UpdateTableFromDatabase(string tableName)
+        {
+            // Get latest order ID for that table
+            var latestOrderId = Database.GetOrderIdForTable(tableName);
+            OrderIdByTable[tableName] = latestOrderId;
+
+            // Get latest date for that table
+            var latestOrderDate = Database.GetOrderDateForTable(tableName);
+            OrderDateByTable[tableName] = latestOrderDate;
+
+            // Get latest order lines
+            var latestOrderLines = Database.GetOrderLine(latestOrderId);
+            OrderlinesByTable[tableName] = latestOrderLines;
+
+            // Notify that specific properties changed
+            OnPropertyChanged(nameof(OrderIdByTable));
+            OnPropertyChanged(nameof(OrderDateByTable));
+            OnPropertyChanged(nameof(OrderlinesByTable));
+        }
+
+
 
         private void UserProfile()
         {

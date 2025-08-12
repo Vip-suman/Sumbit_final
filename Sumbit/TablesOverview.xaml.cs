@@ -7,6 +7,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Sumbit.ViewModels;
 
 namespace Sumbit
@@ -16,18 +17,15 @@ namespace Sumbit
     /// </summary>
     public partial class TablesOverview : Window
     {
-        private ServerManagerViewModel _serverManager;
-        private CancellationTokenSource _cts;
-
+        
         public TablesOverview()
         {
             InitializeComponent();
             this.DataContext = Mains.TableOverviewVM;
-
-            _serverManager = new ServerManagerViewModel();
-            _cts = new CancellationTokenSource();
-
             var buttonlist = Mains.TableButtonList;
+            var serverManager = new ServerManagerViewModel();
+            serverManager.StartUdpTableStatusReceiver();
+            
             foreach (var item in buttonlist)
             {
                 var button = new Button
@@ -39,26 +37,26 @@ namespace Sumbit
                     Style = this.FindResource("TableButton") as Style,
                 };
                 button.SetBinding(Button.CommandProperty, new Binding("OpenTableCommand"));
-                button.SetBinding(Button.CommandParameterProperty, new Binding
+                Binding commandParameterBinding = new Binding
                 {
                     RelativeSource = RelativeSource.Self,
                     Path = new PropertyPath(Button.ContentProperty)
-                });
+                };
+                button.SetBinding(Button.CommandParameterProperty, commandParameterBinding);
                 Canvas.SetLeft(button, item.CoordsX);
                 Canvas.SetTop(button, item.CoordsY);
                 TableLayout.Children.Add(button);
+                
+
             }
         }
+        
 
-        private async void Window_Loaded(object sender, RoutedEventArgs e)
+        private void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            await _serverManager.StartUdpTableStatusReceiver(_cts.Token);
+            string s = $"Width: {TableLayout.ActualWidth}\nHeight: {TableLayout.ActualHeight}";
         }
 
-        private void Window_Closed(object sender, EventArgs e)
-        {
-            _cts.Cancel(); // Signal cancellation to stop the listener cleanly
-        }
     }
 
 }

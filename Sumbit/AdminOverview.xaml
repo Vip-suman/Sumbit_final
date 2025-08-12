@@ -283,8 +283,9 @@
                                   x:Name="staffList"
                                   ItemsSource="{Binding StaffList}"
                                   IsSynchronizedWithCurrentItem="True"
-                                  Background="Transparent"          <!--need modification semi transparent-->
+                                  Background="Transparent"          
                                   >
+                            <!--need modification semi transparent-->
                             <ListView.ItemContainerStyle>
                                 <Style TargetType="{x:Type ListViewItem}">
                                     <Setter Property="HorizontalContentAlignment" Value="Center"/>
@@ -390,6 +391,7 @@
                                 <ColumnDefinition/>
                                 <ColumnDefinition/>
                                 <ColumnDefinition/>
+                                <ColumnDefinition/>
                             </Grid.ColumnDefinitions>
                             <Button Grid.Column="0" 
                                     Command="{Binding AddProductCommand}"
@@ -408,6 +410,12 @@
                                     Style="{StaticResource blackThemeBtn}" 
                                     Margin="5"
                                     >Delete Product</Button>
+                            <Button Grid.Column="3"
+                                    Click="BtnSend_Api"
+                                    Style="{StaticResource blackThemeBtn}" 
+                                    Margin="5">
+                                    Get Special Item</Button>
+
                         </Grid>
                     </Grid>
                 </Border>

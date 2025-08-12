@@ -16,6 +16,7 @@ namespace Sumbit.ViewModels
     using System.Text.Json;
     using System.Threading.Tasks;
     using System.Windows;
+    using System.Windows.Threading;
 
     public class ServerManagerViewModel
     {
@@ -34,59 +35,74 @@ namespace Sumbit.ViewModels
         public void StartAll()
         {
             StartUdpMulticastReceiver();         // Optional if Android sends dish data
-           // StartUdpTableStatusReceiver();       // Receive table status from Android
+           StartUdpTableStatusReceiver();       // Receive table status from Android
             SendMulticastItems();
         }
 
         // ✅ TCP listener for receiving table status (from Android)
-        public async Task StartUdpTableStatusReceiver(CancellationToken cancellationToken)
+        // In your ViewModel, add this field to keep track of last known statuses
+        private Dictionary<string, bool> _tableStatusCache = new Dictionary<string, bool>();
+
+        public void StartUdpTableStatusReceiver()
         {
-            try
+            Task.Run(() =>
             {
-                using (UdpClient receiver = new UdpClient(rTmulticastPort))
+                try
                 {
-                    receiver.JoinMulticastGroup(IPAddress.Parse(rTmulticastIP));
-                    IPEndPoint groupEP = new IPEndPoint(IPAddress.Any, rTmulticastPort);
-
-                    Console.WriteLine($"[UDP] Listening for table updates on {rTmulticastIP}:{rTmulticastPort}");
-
-                    while (!cancellationToken.IsCancellationRequested)
+                    using (UdpClient receiver = new UdpClient(rTmulticastPort))
                     {
-                        UdpReceiveResult result = await receiver.ReceiveAsync();
+                        receiver.JoinMulticastGroup(IPAddress.Parse(rTmulticastIP));
+                        IPEndPoint groupEP = new IPEndPoint(IPAddress.Any, rTmulticastPort);
 
-                        string json = Encoding.UTF8.GetString(result.Buffer);
+                        Console.WriteLine($"[UDP] Listening for table updates on {rTmulticastIP}:{rTmulticastPort}");
 
-                        await Application.Current.Dispatcher.InvokeAsync(() =>
+                        while (true)
                         {
-                            MessageBox.Show("Received Table Update from Android (UDP): " + json);
+                            byte[] bytes = receiver.Receive(ref groupEP);
+                            string json = Encoding.UTF8.GetString(bytes);
 
-                            try
+                            System.Windows.Application.Current.Dispatcher.Invoke(() =>
+
                             {
-                                List<int> takenIds = JsonSerializer.Deserialize<List<int>>(json);
-
-                                foreach (var table in Mains.TableButtonList)
+                                System.Windows.MessageBox.Show("Received Table Update from Android (UDP): " + json);
+                                try
                                 {
-                                    bool isTaken = takenIds.Contains(table.Id);
-                                    Database.SetTableTaken(table.Name, isTaken);
+                                    List<int> takenIds = JsonSerializer.Deserialize<List<int>>(json);
+                                    if (takenIds == null || Mains.TableButtonList == null) return;
+
+                                    foreach (var table in Mains.TableButtonList)
+                                    {
+                                        bool isTaken = takenIds.Contains(table.Id);
+
+                                        // Check if status changed compared to cache
+                                        if (!_tableStatusCache.TryGetValue(table.Name, out bool oldStatus) || oldStatus != isTaken)
+                                        {
+                                            // Update cache
+                                            _tableStatusCache[table.Name] = isTaken;
+
+                                            // Update DB and ViewModel
+                                            Database.SetTableTaken(table.Name, isTaken);
+                                            Mains.TableOverviewVM?.UpdateTableFromDatabase(table.Name);
+                                        }
+                                    }
                                 }
-                            }
-                            catch (Exception ex)
-                            {
-                                MessageBox.Show("Error deserializing table data: " + ex.Message);
-                            }
-                        });
+                                catch (Exception ex)
+                                {
+                                    Console.WriteLine("Error in UDP update processing: " + ex.Message);
+                                }
+                            });
+                        }
                     }
                 }
-            }
-            catch (ObjectDisposedException)
-            {
-                // This happens if the UdpClient is disposed during ReceiveAsync, ignore on cancellation.
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("UDP Receive Error (TableStatus): " + ex.Message);
-            }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("UDP Receive Error (TableStatus): " + ex.Message);
+                }
+            });
         }
+
+
+
 
 
 
